@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .form-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .tareas-lista {
+            margin-top: 30px;
+        }
+
+        .tarea-item {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tarea-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tarea-item.completada {
+            opacity: 0.7;
+            background: #f0f0f0;
+        }
+
+        .tarea-item.completada .tarea-titulo {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .tarea-titulo {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tarea-descripcion {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .tarea-fecha {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .tarea-acciones {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .sin-tareas {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Gestor de Tareas</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-container">
+            <form action="{{ url_for('agregar_tarea') }}" method="POST">
+                <div class="form-group">
+                    <label for="titulo">Título de la tarea:</label>
+                    <input type="text" id="titulo" name="titulo" required placeholder="Ej: Comprar víveres">
+                </div>
+                <div class="form-group">
+                    <label for="descripcion">Descripción (opcional):</label>
+                    <textarea id="descripcion" name="descripcion" placeholder="Agrega detalles sobre la tarea..."></textarea>
+                </div>
+                <button type="submit" class="btn">➕ Agregar Tarea</button>
+            </form>
+        </div>
+
+        <div class="tareas-lista">
+            {% if tareas %}
+                {% for tarea in tareas %}
+                    <div class="tarea-item {% if tarea.completada %}completada{% endif %}">
+                        <div class="tarea-titulo">{{ tarea.titulo }}</div>
+                        {% if tarea.descripcion %}
+                            <div class="tarea-descripcion">{{ tarea.descripcion }}</div>
+                        {% endif %}
+                        <div class="tarea-fecha">Creada: {{ tarea.fecha_creacion }}</div>
+                        <div class="tarea-acciones">
+                            {% if not tarea.completada %}
+                                <a href="{{ url_for('completar_tarea', tarea_id=tarea.id) }}" class="btn btn-success btn-small">
+                                    ✓ Completar
+                                </a>
+                            {% endif %}
+                            <a href="{{ url_for('eliminar_tarea', tarea_id=tarea.id) }}" class="btn btn-danger btn-small" 
+                               onclick="return confirm('¿Estás seguro de eliminar esta tarea?')">
+                                🗑️ Eliminar
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="sin-tareas">
+                    No hay tareas aún. ¡Agrega tu primera tarea arriba!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

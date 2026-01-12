@@ -1,0 +1,20 @@
+﻿# Entorno virtual
+venv/
+
+# Bytecode y caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Configuracion local
+.env
+.env.*
+*.sqlite
+*.db
+
+# Editor/OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
